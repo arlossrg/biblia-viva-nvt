@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F4EF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bíblia Viva" />
+  <title>Bíblia Viva · NVT</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body data-theme="light">
+  <!-- Splash Screen (Códice Vivo Encadernado) -->
+  <div id="splash">
+    <div class="splash-emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none">
+        <rect x="13" y="9" width="38" height="44" rx="7" stroke="currentColor" stroke-width="3.2"/>
+        <path d="M23 9.5v43" stroke="currentColor" stroke-width="2.6"/>
+        <path d="M36 22v14M31 27h10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M39 51v9l4.5-3.2L48 60v-9" fill="#E8B866"/>
+      </svg>
+    </div>
+    <div class="splash-title">Bíblia Viva</div>
+    <div class="splash-sub">Leitura, áudio e estudo offline</div>
+    <div class="splash-loader" aria-hidden="true"><span></span></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="hidden">
+    <!-- Linha de progresso imersiva fixa no topo (visível mesmo com chrome recolhido) -->
+    <div id="immersive-prog" class="immersive-prog" aria-hidden="true"><div id="immersive-prog-fill"></div></div>
+
+    <main id="viewport"></main>
+
+    <!-- Floating Audio Mini-Player (Liquid Glass Peça Única) -->
+    <div id="audio-bar" class="glass-audio hidden" role="region" aria-label="Player de áudio bíblico" inert>
+      <div class="audio-prog-track"><div id="audio-prog-fill" class="audio-prog-fill"></div></div>
+      <div class="audio-bar-top">
+        <div class="ab-meta" id="ab-open-cur">
+          <div class="ab-kicker-row">
+            <span class="ab-live-dot" id="ab-live-dot" aria-hidden="true"></span>
+            <span class="ab-kicker" id="ab-kicker">Áudio sincronizado</span>
+          </div>
+          <div class="ab-title" id="ab-title">Gênesis 1.1</div>
+        </div>
+        <div class="ab-top-acts">
+          <button id="ab-rate" class="ab-rate-btn" aria-label="Velocidade do áudio"><span class="swap-label" id="ab-rate-slot"><span data-current="true">1.0x</span></span></button>
+          <button id="ab-opts" class="ab-ico-btn" aria-label="Configurações de voz e áudio"></button>
+          <button id="ab-close" class="ab-ico-btn" aria-label="Fechar áudio"></button>
+        </div>
+      </div>
+      <div class="audio-seek-row">
+        <span class="ab-time timer-slot"><span aria-hidden="true">00:00</span><span id="ab-time-cur">0:00</span></span>
+        <input type="range" id="audio-seek" class="audio-seek" min="0" max="1000" value="0" aria-label="Barra de progresso do áudio" />
+        <span class="ab-time timer-slot"><span aria-hidden="true">00:00</span><span id="ab-time-dur">0:00</span></span>
+      </div>
+      <div class="audio-transport-row">
+        <button id="ab-prev" class="ab-ico-btn" aria-label="Bloco anterior"></button>
+        <button id="ab-rew" class="ab-jump-btn" aria-label="Voltar 10 segundos">-10s</button>
+        <button id="ab-toggle" class="ab-play-btn" aria-label="Reproduzir ou pausar áudio" data-playing="false"></button>
+        <button id="ab-fwd" class="ab-jump-btn" aria-label="Avançar 10 segundos">+10s</button>
+        <button id="ab-next" class="ab-ico-btn" aria-label="Próximo bloco"></button>
+      </div>
+    </div>
+
+    <!-- Bottom Dock (Mobile) / Navigation Rail (Tablet) / Sidebar Editorial (Desktop) -->
+    <nav id="bottom-nav" class="glass-dock" aria-label="Navegação principal">
+      <div class="nav-brand" aria-hidden="true">
+        <div class="nav-brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 18.5v-14Z"/><path d="M8 2v19"/><path d="M13 8v5M11 10h4"/></svg>
+        </div>
+        <div class="nav-brand-copy">
+          <div class="nav-brand-title">Bíblia Viva</div>
+          <div class="nav-brand-sub">NVT · 365 Dias</div>
+        </div>
+      </div>
+      <span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+      <button class="nav-btn active" data-tab="home" data-tab-idx="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Hoje</span>
+      </button>
+      <button class="nav-btn" data-tab="read" data-tab-idx="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a3 3 0 0 1 3 3v14.5a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a3 3 0 0 0-3 3v14.5a2 2 0 0 1 2-2h7.5A2.5 2.5 0 0 0 22 16V5.5Z"/></svg>
+        <span>Bíblia</span>
+      </button>
+      <button class="nav-btn" data-tab="plan" data-tab-idx="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9.5 15.5 1.8 1.8 3.6-3.8"/></svg>
+        <span>Planos</span>
+      </button>
+      <button class="nav-btn" data-tab="study" data-tab-idx="3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+        <span>Estudos</span>
+      </button>
+      <button class="nav-btn" data-tab="search" data-tab-idx="4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <span>Buscar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Verse Action Liquid Sheet -->
+  <div id="sheet-backdrop" class="hidden" aria-hidden="true"></div>
+  <div id="verse-sheet" class="sheet hidden" role="dialog" aria-modal="true" inert>
+    <div class="sheet-handle"></div>
+    <div id="sheet-ref" class="sheet-ref"></div>
+    <div id="sheet-preview" class="sheet-preview"></div>
+    <div class="sheet-colors">
+      <span class="sheet-label">Destacar</span>
+      <button class="hl-dot hl-none" data-hl="" title="Remover destaque" aria-label="Remover destaque">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <button class="hl-dot hl-crimson" data-hl="crimson" title="Carmim" aria-label="Carmim"></button>
+      <button class="hl-dot hl-gold" data-hl="gold" title="Âmbar" aria-label="Âmbar"></button>
+      <button class="hl-dot hl-slate" data-hl="slate" title="Ardósia" aria-label="Ardósia"></button>
+      <button class="hl-dot hl-green" data-hl="green" title="Oliveira" aria-label="Oliveira"></button>
+    </div>
+    <div id="sheet-note-banner" class="hidden"></div>
+    <div class="sheet-actions">
+      <button id="btn-sheet-listen" class="sheet-act-btn"></button>
+      <button id="btn-sheet-art" class="sheet-act-btn"></button>
+      <button id="btn-sheet-fav" class="sheet-act-btn"></button>
+      <button id="btn-sheet-copy" class="sheet-act-btn"></button>
+      <button id="btn-sheet-share" class="sheet-act-btn primary"></button>
+    </div>
+  </div>
+
+  <!-- Generic Editorial Modal -->
+  <div id="modal-overlay" class="hidden" role="dialog" aria-modal="true" inert>
+    <div id="modal-box">
+      <div id="modal-header">
+        <div id="modal-title"></div>
+        <button id="modal-close" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Live Notification Preview Banner -->
+  <div id="notif-preview-banner" class="hidden" role="status" aria-live="polite"></div>
+
+  <!-- Tactile Toast -->
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+  <!-- Offline Data Bundles -->
+  <script src="data/meta.js"></script>
+  <script src="data/days.js"></script>
+  <script src="data/dev_extra.js"></script>
+  <script src="data/becap.js"></script>
+  <script src="data/nvt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
